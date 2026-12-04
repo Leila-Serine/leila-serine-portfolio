@@ -10,7 +10,8 @@ export type Project = {
   github?: string;
   demo?: string;
   previewImage?: { src: string; alt: string };
-  screenshots?: { src: string; alt: string }[];
+  screenshots?: { src: string; alt: string; caption?: string }[];
+  mediaNote?: string;
   caseStudy: {
     problem: string;
     solution: string;
@@ -29,6 +30,7 @@ export const projects: Project[] = [
     description: "A productivity web app designed to bring goals, tasks, habits, and focus sessions into one workspace.",
     role: "Designer and frontend developer", technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
     github: "https://github.com/Leila-Serine/wythin",
+    previewImage: { src: "/wythin-landing.jpg", alt: "Wythin’s public landing page with its lavender hero and dashboard preview" },
     caseStudy: {
       problem: "Goals, daily tasks, recurring habits, and focused work are different views of the same day. Wythin explores how to bring them into one workspace.",
       solution: "A calm, responsive dashboard organizes productivity around four areas: goals, tasks, habits, and focus.",
@@ -41,26 +43,35 @@ export const projects: Project[] = [
   {
     slug: "screening-humanitaire", title: "Screening Humanitaire", category: "Administrative platform", status: "Private project", visual: "screening",
     description: "Responsive frontend for an administrative screening platform, with dashboards, data tables, filters, and user workflows.",
-    role: "Frontend design and development", technologies: ["Next.js", "React", "Tailwind CSS"],
+    role: "Frontend design and development", technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+    previewImage: { src: "/projects/screening-login.webp", alt: "Screening Humanitaire administrator sign-in page with empty fields" },
+    mediaNote: "Due to confidentiality requirements, only the login interface is publicly displayed.",
     caseStudy: {
-      problem: "An administrative screening interface needs to make records easy to review and filter while keeping workflow steps clear.",
-      solution: "I designed and built responsive dashboards, filtering interfaces, and data tables for the platform’s administrative workflows.",
+      problem: "The project needed a clear, responsive interface for a humanitarian compliance platform.",
+      solution: "I translated the functional requirements into user-centred interfaces.",
       decisions: "I used Next.js, React, and Tailwind CSS to build the frontend.",
-      architecture: ["Dashboard", "Data tables", "Filtering controls", "User workflows"],
-      implementation: "I implemented the frontend layouts, data tables, filter controls, and the workflow steps shown in the interface.",
-      result: "The frontend brings record review and filtering into the administrative dashboard.",
+      architecture: [],
+      implementation: "I designed and implemented the responsive frontend and coordinated with backend and AI developers.",
+      result: "The sign-in screen illustrates the project’s visual identity.",
     },
   },
   {
     slug: "djezzy-offers", title: "Djezzy Offer Management", category: "ESI internship · Djezzy", status: "Team project", visual: "offers",
     description: "A Laravel application for managing telecom offers, regional availability, orders, and customer account approvals.",
     role: "Internship project co-developer", technologies: ["Laravel", "PHP", "MySQL", "Blade", "Bootstrap"],
+    previewImage: { src: "/projects/djezzy-home.webp", alt: "Djezzy Offer Management public landing page" },
+    screenshots: [
+      { src: "/projects/djezzy-catalog.webp", alt: "Djezzy offer catalogue with filters for category, price and availability", caption: "Offer catalogue and filters" },
+      { src: "/projects/djezzy-stock.webp", alt: "Commercial interface for creating an offer and assigning regional stock", caption: "Offer creation and regional stock" },
+      { src: "/projects/djezzy-order.webp", alt: "Customer order tracking interface with status and invoice summary", caption: "Order tracking" },
+      { src: "/projects/djezzy-validation.webp", alt: "Commercial interface for reviewing shop documentation", caption: "Shop validation" },
+    ],
     caseStudy: {
       problem: "Customers, resellers, and commercial staff need different views of the offer catalogue and order process.",
       solution: "The application provides separate client/reseller and commercial areas. The documented workflows cover offers, orders, claims, account validation, and notifications.",
       decisions: "The team used Laravel with MySQL and Blade templates. The project documents regional availability and the separate stages of account approval.",
       architecture: ["Client and reseller portal", "Commercial workspace", "Laravel application", "MySQL"],
-      implementation: "I co-developed the project during an ESI internship at Djezzy. This summary describes the team’s documented application scope.",
+      implementation: "I co-developed the application during my ESI internship. I modelled workflows in UML, designed interfaces for customers and commercial staff, contributed to order management and regional inventory, and helped write automated tests.",
       result: "The documented application supports offer management, multi-offer orders, regional availability, complaints, and customer account validation.",
     },
   },
@@ -71,7 +82,7 @@ export const projects: Project[] = [
     caseStudy: {
       problem: "The academic project required organizing records so they could be searched and filtered with SQL.",
       solution: "I designed a relational database, created tables, managed the records, and wrote queries for common retrieval tasks.",
-      decisions: "The database was implemented in MySQL. The diagram represents the query flow at a high level.",
+      decisions: "I used MySQL and wrote SQL queries for record retrieval and filtering.",
       architecture: ["Relational tables", "MySQL", "SQL queries", "Filtered results"],
       implementation: "I created the tables and wrote the search, filtering, and organization queries.",
       result: "The completed database supports storing, retrieving, and organizing its records through SQL queries.",

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { projects } from "@/data/projects";
-import { ProjectPlate } from "@/components/visuals/ProjectPlate";
+import { ProjectArtwork } from "@/components/visuals/ProjectArtwork";
 import { siteOrigin } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -35,21 +35,23 @@ export default async function ProjectPage({ params }: Props) {
   ];
 
   return <main id="main-content" tabIndex={-1} className="site-width detail-page">
-    <Link className="text-link" href="/#projects"><ArrowLeft size={15}/> Selected work</Link>
+    <Link className="quiet-link" href="/#projects"><ArrowLeft size={15} aria-hidden="true" /> Selected work</Link>
     <header className="detail-header">
-      <p className="terminal-label section-tag">{project.category} / {project.status}</p>
-      <h1>{project.title}<span>.</span></h1><p>{project.description}</p>
+      <p className="eyebrow">{project.category} / {project.status}</p>
+      <h1 className="editorial-title">{project.title}<em>.</em></h1><p>{project.description}</p>
       <dl className="detail-facts"><div><dt>Role</dt><dd>{project.role}</dd></div><div><dt>Tech stack</dt><dd>{project.technologies.join(", ")}</dd></div></dl>
       <div className="detail-links">
-        {project.github && <a className="text-link" href={project.github}>GitHub <ArrowUpRight size={16}/></a>}
-        {project.demo && <a className="text-link" href={project.demo}>Live demo <ArrowUpRight size={16}/></a>}
+        {project.github && <a className="quiet-link" href={project.github}>GitHub <ArrowUpRight size={16} aria-hidden="true" /></a>}
+        {project.demo && <a className="quiet-link" href={project.demo}>Live demo <ArrowUpRight size={16} aria-hidden="true" /></a>}
       </div>
     </header>
-    {project.previewImage ? <figure className="detail-figure"><Image src={project.previewImage.src} alt={project.previewImage.alt} fill priority sizes="92vw"/></figure> : <ProjectPlate visual={project.visual}/>}
-    <section className="detail-text" aria-label="Case study">{sections.map(([title,text]) => text && <div key={title}><h2>{title}</h2><p>{text}</p></div>)}</section>
-    <section className="detail-architecture"><h2>Architecture</h2><ol>{study.architecture.map((step) => <li key={step}>{step}</li>)}</ol></section>
+    <ProjectArtwork project={project} priority />
+    {project.mediaNote && <p className="project-media-note">{project.mediaNote}</p>}
+    <section className="detail-text" aria-label="Case study">{sections.map(([title,text]) => text && <div key={title} data-reveal><h2>{title}</h2><p>{text}</p></div>)}</section>
+    {study.architecture.length > 0 && <section className="detail-architecture" data-reveal><h2>Architecture</h2><ol>{study.architecture.map((step) => <li key={step}>{step}</li>)}</ol></section>}
     {!!project.screenshots?.length && <section className="detail-gallery"><h2>Screenshots</h2>
-      {project.screenshots.map(({src,alt}) => <figure className="detail-figure" key={src}><Image src={src} alt={alt} fill sizes="92vw"/></figure>)}
+      {project.screenshots.map(({src,alt,caption}) => <figure className="detail-figure" key={src}><a href={src} target="_blank" rel="noopener noreferrer"><Image src={src} alt={alt} width={1700} height={874} sizes="(max-width: 760px) 90vw, 890px" /></a>{caption && <figcaption>{caption}</figcaption>}</figure>)}
     </section>}
+    <div className="detail-bottom"><Link className="quiet-link" href="/#projects"><ArrowLeft size={15} aria-hidden="true" /> All projects</Link></div>
   </main>;
 }

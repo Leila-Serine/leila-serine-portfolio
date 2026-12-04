@@ -1,102 +1,97 @@
 "use client";
 
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Command, Search, X } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { navigation, portfolio } from "@/data/portfolio";
+import { useContactDialog } from "./ContactDialog";
 
-export function Navbar({ resume }: { resume: string | null }) {
-  const pathname = usePathname();
+export function LSMark() {
+  return <svg viewBox="0 0 30 30" width="29" height="29" fill="none" aria-hidden="true"><path d="M5 6v19h11m0-19h9m-9 0v9h9v10h-5" stroke="currentColor" strokeWidth="1.75"/><path d="M3 4h4v4H3zm20 19h4v4h-4z" fill="currentColor"/></svg>;
+}
+
+export function Navbar() {
+  const openContact = useContactDialog();
+  const onHome = usePathname() === "/";
   const reduced = useReducedMotion();
-  const [section, setSection] = useState("home");
-  const [query, setQuery] = useState("");
+  const [active, setActive] = useState("home");
   const dialog = useRef<HTMLDialogElement>(null);
-  const launcher = useRef<HTMLButtonElement>(null);
-  const input = useRef<HTMLInputElement>(null);
-  const onHome = pathname === "/";
-  const items = [
-    ...navigation.map((entry) => ({ ...entry, href: `${onHome ? "" : "/"}#${entry.id}`, external: false })),
-    { id: "playground", label: "Playground", href: `${onHome ? "" : "/"}#playground`, external: false },
-    { id: "education", label: "Education", href: `${onHome ? "" : "/"}#education`, external: false },
-    ...(portfolio.github ? [{ id: "github", label: "GitHub", href: portfolio.github, external: true }] : []),
-    ...(portfolio.linkedin ? [{ id: "linkedin", label: "LinkedIn", href: portfolio.linkedin, external: true }] : []),
-    ...(resume ? [{ id: "resume", label: "Résumé", href: resume, external: true }] : []),
-  ].filter(({ label }) => label.toLowerCase().includes(query.trim().toLowerCase()));
+  const menu = useRef<HTMLButtonElement>(null);
+  const destination = useRef<string | null>(null);
 
   useEffect(() => {
     if (!onHome) return;
-    const ids = navigation.map(({id}) => id);
     let frame = 0;
-    const sync = () => {
+    const sections = [...navigation.map(({ id }) => id), "contact"];
+    const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const active = ids.findLast((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= window.innerHeight * 0.37);
-        const end = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 3;
-        setSection(end ? "contact" : active ?? "home");
+        const nearest = sections.findLast((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < innerHeight * 0.43);
+        setActive(nearest ?? "home");
       });
     };
-    sync();
-    window.addEventListener("scroll", sync, {passive: true});
-    window.addEventListener("resize", sync);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", sync); window.removeEventListener("resize", sync); };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, [onHome]);
 
   useEffect(() => {
-    function shortcut(event: KeyboardEvent) {
-      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k") return;
-      event.preventDefault();
-      const element = dialog.current;
-      if (element?.open) element.close();
-      else {
-        setQuery("");
-        element?.showModal();
-        input.current?.focus();
-      }
-    }
-    window.addEventListener("keydown", shortcut);
-    return () => window.removeEventListener("keydown", shortcut);
+    const desktop = matchMedia("(min-width: 761px)");
+    const closeOnDesktop = () => { if (desktop.matches) dialog.current?.close(); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
 
-  function navigate(id: string, external: boolean) {
+  const href = (id: string) => (onHome ? "" : "/") + "#" + id;
+  const current = onHome ? active : "projects";
+  const NavLink = onHome ? "a" : Link;
+
+  function select(id: string) {
+    if (onHome) destination.current = id;
     dialog.current?.close();
-    if (!external && onHome) requestAnimationFrame(() => {
-      const destination = document.getElementById(id);
-      destination?.setAttribute("tabindex", "-1");
-      destination?.focus({preventScroll: true});
-    });
   }
 
-  return <header className="site-header">
-    <div className="site-width nav-inner">
-      <Link href={onHome ? "#home" : "/"} className="site-brand" aria-label={`${portfolio.displayName} home`}>
-        <svg viewBox="0 0 30 30" width="29" height="29" fill="none" aria-hidden="true"><path d="M5 6v19h11m0-19h9m-9 0v9h9v10h-5" stroke="currentColor" strokeWidth="1.75"/><path d="M3 4h4v4H3zm20 19h4v4h-4z" fill="currentColor"/></svg>
-        <span>Leila <b>Sérine</b></span>
-      </Link>
-      <nav className="site-nav" aria-label="Primary">
-        {navigation.map(({id,label}) => {
-          const active = onHome ? section === id : id === "projects";
-          return <Link href={`${onHome ? "" : "/"}#${id}`} key={id} aria-current={active ? "location" : undefined}>
-            {label}{active && <motion.i className="nav-marker" layoutId={reduced ? undefined : "current-section"} transition={{type:"spring", bounce:0, duration:0.35}}/>}
-          </Link>;
-        })}
+  function restoreFocus() {
+    const id = destination.current;
+    destination.current = null;
+    if (id) document.getElementById(id)?.focus({ preventScroll: true });
+    else if (menu.current?.getClientRects().length) menu.current.focus({ preventScroll: true });
+  }
+
+  return <header className="nav-float">
+    <div className="site-width nav-layout">
+      <NavLink href={href("home")} className="nav-brand" aria-label={portfolio.displayName + " home"}><LSMark /></NavLink>
+      <nav className="nav-pill" aria-label="Primary">
+        {navigation.map(({ id, label }) => <NavLink key={id} href={href(id)} aria-current={current === id ? "location" : undefined} data-magnetic>
+          {current === id && <motion.i aria-hidden="true" className="nav-active" layoutId={reduced ? undefined : "active-chapter"}
+            transition={{ type: "spring", stiffness: 430, damping: 35 }} />}
+          <span className="magnetic-text">{label}</span>
+        </NavLink>)}
       </nav>
-      <button ref={launcher} className="command-open" type="button" aria-label="Open quick navigation" aria-keyshortcuts="Control+k Meta+k" onClick={() => {
-        setQuery(""); dialog.current?.showModal(); input.current?.focus();
-      }}><Command size={16}/><span>Quick jump</span><kbd>Ctrl K</kbd></button>
+      <button type="button" className="nav-contact" aria-haspopup="dialog" aria-controls="contact-dialog" data-magnetic onClick={(event) => openContact(event.currentTarget)}>
+        <span className="magnetic-text">Let’s talk <ArrowUpRight size={15} aria-hidden="true" /></span>
+      </button>
+      <button type="button" ref={menu} className="nav-menu-button" aria-haspopup="dialog" aria-controls="mobile-navigation"
+        aria-label="Open navigation" onClick={() => dialog.current?.showModal()}><Menu size={21} aria-hidden="true" /></button>
     </div>
-    <dialog ref={dialog} className="command-dialog" aria-label="Quick navigation" onClose={() => launcher.current?.focus({preventScroll: true})}>
-      <div className="command-search"><Search size={17}/><input ref={input} type="search" aria-label="Filter destinations" placeholder="Jump to a section…" value={query} onChange={(event) => setQuery(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowDown") { event.preventDefault(); dialog.current?.querySelector<HTMLAnchorElement>(".command-results a")?.focus(); }
-          if (event.key === "Enter") dialog.current?.querySelector<HTMLAnchorElement>(".command-results a")?.click();
-        }}/><button type="button" onClick={() => dialog.current?.close()} aria-label="Close quick navigation"><X size={18}/></button></div>
-      <ul className="command-results">
-        {items.map(({id,label,href,external}) => <li key={id}>{external ? <a href={href} onClick={() => navigate(id,true)}>{label}<ArrowUpRight size={15}/></a>
-          : <Link href={href} onClick={() => navigate(id,false)}>{label}<ArrowUpRight size={15}/></Link>}</li>)}
-      </ul>
-      {items.length === 0 && <p className="command-empty">No matching destinations.</p>}
+    <dialog ref={dialog} id="mobile-navigation" className="mobile-navigation" aria-label="Navigation" onClose={restoreFocus}>
+      <button className="nav-menu-button" type="button" aria-label="Close navigation" onClick={() => dialog.current?.close()}><X size={22} aria-hidden="true" /></button>
+      <nav aria-label="Mobile">
+        {navigation.map(({ id, label }) => <NavLink key={id} href={href(id)} aria-current={current === id ? "location" : undefined} onClick={() => select(id)}>
+          {label}<ArrowUpRight size={23} aria-hidden="true" />
+        </NavLink>)}
+        <button type="button" className="mobile-contact-trigger" aria-haspopup="dialog" aria-controls="contact-dialog" onClick={() => {
+          dialog.current?.close();
+          openContact(menu.current);
+        }}>Let’s talk<ArrowUpRight size={23} aria-hidden="true" /></button>
+      </nav>
     </dialog>
   </header>;
 }

@@ -23,26 +23,28 @@ export const portfolio = {
     { id: "languages", label: "Programming", type: "Skill", tools: ["TypeScript", "JavaScript", "Python"], description: "I use TypeScript for Wythin and contributed Python code to Refactoring Swarm. JavaScript is also part of my toolkit.", projects: ["wythin", "refactoring-swarm"] },
     { id: "data", label: "Relational data", type: "Skill", tools: ["SQL", "MySQL"], description: "I designed tables and wrote queries to search, filter, and organize records in an academic database project.", projects: ["sql-database", "djezzy-offers"] },
     { id: "workflow", label: "Developer tools", type: "Skill", tools: ["Git", "GitHub", "Node.js basics"], description: "Git and GitHub are part of my development workflow. My Node.js knowledge is foundational.", projects: ["wythin"] },
+    { id: "design", label: "Interface design", type: "Skill", tools: ["Figma", "Wireframing", "Prototyping", "UML"], description: "I translate workflow requirements into interface designs and model how people move through them.", projects: ["screening-humanitaire", "djezzy-offers"] },
   ] as Interest[],
   languages: [{ name: "Arabic", level: "Native" }, { name: "English", level: "Advanced" }, { name: "French", level: "Advanced" }, { name: "Spanish", level: "Basic" }],
   personalInterests: ["Reading", "Fitness"],
   collaboration: ["Team coordination", "Teamwork", "Communication", "Problem-solving"],
   education: [
-    { title: "École Nationale Supérieure d’Informatique", period: "2026–present", detail: "Fourth-year computer science student · Algiers" },
-    { title: "Scientific Baccalaureate", period: "2023", detail: "18.57/20 · Ranked first in the city" },
+    { title: "École Nationale Supérieure d’Informatique", period: "2023–present", detail: "Fourth-year computer science engineering student, specializing in Information Systems and Technologies. Ranked 51st of 279 students. Expected graduation in 2028." },
+    { title: "Scientific Baccalaureate", period: "2023", detail: "Graduated with highest honours (Mention Très Bien)." },
   ],
-  experience: { title: "Djezzy · ESI internship", detail: "Co-developed a Laravel and MySQL application for managing telecom offers and account workflows.", project: "djezzy-offers" },
-  // Add a portfolio contact address or a public-safe résumé when supplied.
-  email: null as string | null,
+  experience: [
+    { title: "Software engineering intern · Djezzy", period: "Sep–Nov 2026", detail: "Co-designed and developed a Laravel and MySQL platform for telecom offers. Modelled business processes in UML and contributed to order management, regional inventory, and automated testing.", project: "djezzy-offers" },
+    { title: "Frontend development intern · Thynk-Tech-DZ", period: "Jun–Oct 2026", detail: "Designed and built responsive administrative interfaces for humanitarian compliance screening and collaborated with backend and AI developers.", project: "screening-humanitaire" },
+  ],
+  // Set the résumé path after a public version has been approved.
   github: "https://github.com/Leila-Serine",
-  linkedin: null as string | null,
+  linkedin: "https://www.linkedin.com/in/leila-s%C3%A9rine-bourguig-79b953349",
   resume: null as string | null,
 };
 
 export const navigation = [
-  { id: "home", label: "Index" },
-  { id: "skills", label: "Toolkit" },
-  { id: "projects", label: "Work" },
+  { id: "home", label: "Home" },
   { id: "about", label: "About" },
-  { id: "contact", label: "Contact" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Work" },
 ] as const;

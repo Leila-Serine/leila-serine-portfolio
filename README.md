@@ -11,18 +11,24 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. Press Ctrl+K or Cmd+K to search the site’s sections.
+Open http://localhost:3000.
 
 ## Update the profile
 
-- `src/data/portfolio.ts` contains the introduction, education, skills, spoken languages, and public contact links. Add related project slugs to each skill group to link real examples to the interactive map.
-- `src/data/projects.ts` contains the case studies. The first entry is featured in the scroll-driven case study. When cleared for public use, add a project screenshot under `public/` and set its `previewImage` or `screenshots` field with descriptive alt text.
+- `src/data/portfolio.ts` contains the introduction, education, internships, languages, and public contact links. The toolkit in `src/components/sections/Skills.tsx` links each technology to relevant work where applicable.
+- `src/data/projects.ts` contains the case studies. The first three entries appear in the featured work rail. When cleared for public use, add a project screenshot under `public/` and set its `previewImage` or `screenshots` field with descriptive alt text.
 - To offer a downloadable résumé, put a public-safe copy in `public/` and set `portfolio.resume` to its public path. The supplied private CV is not part of this source package.
-- Set `NEXT_PUBLIC_SITE_URL` in `.env.local` when deploying. It controls canonical links, the sitemap, social sharing metadata, and indexing.
+- Set `NEXT_PUBLIC_SITE_URL` when using a custom canonical domain. Vercel’s production domain supplies the default for canonical links, the sitemap, and social sharing metadata. Preview deployments are excluded from indexing.
 
 ## Motion and interaction
 
-The toolkit uses SVG for the wiring, Canvas for moving signals, and GSAP ScrollTrigger for the scroll-linked reorganization. The Wythin case study has manual chapter controls in addition to desktop scroll playback. Phone layouts put the diagram in normal document flow. Reduced motion disables continuous signals and scroll-linked movement.
+The hero and contact chapter use procedural chrome sculptures built in Three.js and React Three Fiber. About uses an optimized portrait, a shared studio environment, a chrome ribbon, and a refraction shader that samples the portrait along the outer edges. Lenis and GSAP ScrollTrigger coordinate chapter lighting and layered reveals. The native horizontal project rail has arrow controls and becomes a vertical list on phones. Reduced motion leaves the portrait and typography readable and the sculptures in a still pose.
+
+## Contact form
+
+The contact modal posts directly to the configured public [Formspree endpoint](https://formspree.io/f/mljnrvwv). It uses the same endpoint on localhost and on Vercel by default. Set `NEXT_PUBLIC_FORMSPREE_FORM_ID` before a build only when intentionally switching to another form. The form resets after Formspree acknowledges the submission.
+
+If domain restrictions are enabled in Formspree, allow the production hostname and any local or preview hosts where submissions should work. Formspree handles email notifications and spam filtering. The modal includes its honeypot field and handles rate-limit responses.
 
 ## Build checks
 
@@ -35,7 +41,11 @@ npm run start
 
 For static hosting, set `PORTFOLIO_STATIC=1` before building. Publish `out/` at the domain root.
 
+## Vercel
+
+Deploy as a Next.js project from `luxury-tech-redesign`. Keep the GitHub source repository private and set its Vercel production branch to `luxury-tech-redesign` if using Git-based deployments. CLI deployment is also supported with `npx vercel deploy --prod` after signing in to the intended account. The personal portfolio may use Hobby while it qualifies under [Vercel’s Hobby terms](https://vercel.com/docs/plans/hobby).
+
 ## Content sources
 
-Education, achievement, languages, skills, and the private Screening Humanitaire description come from the supplied CV. The [Wythin repository](https://github.com/Leila-Serine/wythin) documents its public landing page, focus timer preview, and in-progress application. The Djezzy repository documentation supports the internship project summary. [Refactoring Swarm’s attributed commits](https://github.com/Leila-Serine/Refactoring-Swarm-Equipe-33/commits?author=Leila-Serine) support the project’s individual contribution summary. The portfolio carries no private source, screenshots, records, or deployment details.
+Education, internships, achievements, languages, skills, and the private Screening Humanitaire description come from the supplied CVs. The public Wythin screenshot was captured from the [Wythin repository](https://github.com/Leila-Serine/wythin). The portrait and Djezzy screenshots came from the portfolio owner. Screening Humanitaire uses only the approved login screenshot. [Refactoring Swarm’s attributed commits](https://github.com/Leila-Serine/Refactoring-Swarm-Equipe-33/commits?author=Leila-Serine) support the project’s individual contribution summary. Technology logos come from [Devicon v2.17.0](https://github.com/devicons/devicon/tree/v2.17.0), with its license in `public/brands/LICENSE.txt`.
 
