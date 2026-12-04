@@ -121,20 +121,21 @@
   display: grid;
   align-items: center;
   min-width: 0;
+  pointer-events: none;
 }
 
 .visual::before {
   content: "";
   position: absolute;
-  inset: 2% -15% 3% -16%;
+  inset: 2% -22% 3% -8%;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, #24232a 0%, #151418 39%, transparent 69%);
+  background: radial-gradient(ellipse at 55% 50%, #24232a 0%, #151418 39%, transparent 69%);
 }
 
 .mount {
   position: relative;
-  width: 112%;
-  margin-inline-start: -6%;
+  width: 100%;
+  margin-inline-start: clamp(15px, 2.5vw, 32px);
   aspect-ratio: 1;
   max-height: 82svh;
   animation: enter .95s .09s both var(--ease);
@@ -159,8 +160,7 @@
 @media (min-width: 1100px) {
   .heading h1 { font-size: clamp(6.2rem, 8.75vw, 9.15rem); }
   .heading h1 > span { width: max-content; white-space: nowrap; }
-  .visual { z-index: 2; translate: -12% 0; pointer-events: none; }
-  .details { z-index: 3; }
+  .mount { width: 108%; margin-inline-start: clamp(42px, 4.7vw, 86px); }
 }
 
 @keyframes enter {
@@ -177,7 +177,8 @@
   .heading { padding-top: 37px; }
   .role { margin-bottom: 18px; }
   .heading h1 { font-size: clamp(3rem, 12.6vw, 7.2rem); }
-  .visual { width: min(100%, 540px); margin-inline: auto; }
+  .visual { width: min(100%, 500px); justify-self: end; }
+  .visual::before { inset: 2% -12% 3%; }
   .mount { width: 100%; margin-inline-start: 0; max-height: 65svh; }
   .details { padding-bottom: 44px; }
   .description { margin-top: 19px; }

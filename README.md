@@ -1,17 +1,36 @@
 # Leila Sérine’s portfolio
 
-A Next.js portfolio for Bourguig Leila Sérine, frontend web developer and fourth-year computer science student at ESI Algiers.
+An interactive portfolio for Bourguig Leila Sérine, frontend web developer and fourth-year computer science student at ESI Algiers. It brings together selected development projects, technical skills, and academic and professional experience.
+
+[Visit the live portfolio](https://leila-serine-portfolio.vercel.app)
+
+## Features
+
+- Procedural liquid-chrome sculptures that respond to pointer movement and scrolling.
+- An editorial About section with a photographic portrait and a WebGL refraction effect.
+- Selected projects with case studies, a responsive project gallery, and links to public source where available.
+- Keyboard-accessible navigation and contact form, with support for reduced motion.
+- Direct contact form submissions through Formspree.
+
+## Technology stack
+
+- Next.js App Router, React, and TypeScript.
+- Three.js, React Three Fiber, and Drei for the 3D scenes.
+- GSAP ScrollTrigger and Lenis for scroll effects and motion.
+- Tailwind CSS and CSS Modules for styling, with Vercel for production hosting.
 
 ## Run locally
 
 Use Node.js 22 or newer.
 
 ```sh
+git clone https://github.com/Leila-Serine/leila-serine-portfolio.git
+cd leila-serine-portfolio
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open [localhost:3000](http://localhost:3000). Cloning requires access to the private GitHub repository.
 
 ## Update the profile
 
