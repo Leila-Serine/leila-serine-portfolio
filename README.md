@@ -62,7 +62,9 @@ For static hosting, set `PORTFOLIO_STATIC=1` before building. Publish `out/` at 
 
 ## Vercel
 
-Deploy as a Next.js project from `luxury-tech-redesign`. Keep the GitHub source repository private and set its Vercel production branch to `luxury-tech-redesign` if using Git-based deployments. CLI deployment is also supported with `npx vercel deploy --prod` after signing in to the intended account. The personal portfolio may use Hobby while it qualifies under [Vercel’s Hobby terms](https://vercel.com/docs/plans/hobby).
+The private GitHub repository is connected to the existing Vercel project `flying-peridot-yk9zquz`. Pushes to `luxury-tech-redesign` automatically deploy to the [live portfolio](https://leila-serine-portfolio.vercel.app). The production environment sets `NEXT_PUBLIC_SITE_URL` to that domain for canonical links and the sitemap.
+
+Manual deployment is available with `npx vercel deploy --prod` from a directory linked to the same project. The project uses [Vercel Hobby](https://vercel.com/docs/plans/hobby).
 
 ## Content sources
 
