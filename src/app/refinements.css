@@ -156,7 +156,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 .about-note { margin-top: 14px; max-width: 48ch; }
 .about-intro > a { margin-top: 12px; }
 .about-facts { gap: 12px 24px; }
-.portrait-study { --portrait-open: 0%; --optics-alpha: 1; grid-area: 1 / 1 / 3 / 8; position: relative; width: min(100%, 586px); align-self: center; }
+.portrait-study { --portrait-open: 0%; grid-area: 1 / 1 / 3 / 8; position: relative; width: min(100%, 586px); align-self: center; }
 .portrait-surface { position: relative; aspect-ratio: 3 / 4; isolation: isolate; }
 .portrait-surface > img {
   object-fit: contain;
@@ -164,10 +164,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 90%, transparent),
     linear-gradient(to bottom, transparent, #000 8%, #000 87%, transparent);
   mask-composite: intersect;
-}
-.portrait-optics {
-  position: absolute; inset: 0; pointer-events: none; opacity: var(--optics-alpha, 1);
-  clip-path: inset(0 0 var(--portrait-open, 0%) 0);
 }
 .about-composition::after {
   content: ""; position: absolute; inset: 11% 0 8% 45%; z-index: -1; pointer-events: none;

@@ -76,7 +76,6 @@ export function PortfolioMotion() {
           defaults: { ease: "power3.out" },
         });
         portraitMotion.from(portrait, { "--portrait-open": "42%", duration: 1.15, y: 19, clearProps: "transform" });
-        portraitMotion.from(portrait, { "--optics-alpha": 0, duration: 0.8 }, "-=0.7");
       }
 
       document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((element) => {
