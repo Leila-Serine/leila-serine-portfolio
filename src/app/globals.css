@@ -137,7 +137,6 @@ svg { flex-shrink: 0; }
 .contact-links { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 22px; }
 .contact-art { position: relative; aspect-ratio: 1; min-width: 0; }
 .contact-art .sculpture-stage { position: absolute; inset: 0; }
-.contact-art .sculpture-fallback { display: none; }
 .site-footer { display: flex; gap: 12px; justify-content: space-between; align-items: center; padding-block: 19px; color: var(--muted); font-size: .8rem; }
 
 .detail-page { padding-block: clamp(35px, 7vw, 88px) clamp(75px, 10vw, 145px); }

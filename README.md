@@ -7,7 +7,7 @@ An interactive portfolio for Bourguig Leila Sérine, frontend web developer and 
 ## Features
 
 - Procedural liquid-chrome sculptures that respond to pointer movement and scrolling.
-- An editorial About section with a photographic portrait and a WebGL refraction effect.
+- An editorial About section with the approved chrome portrait and a scroll-driven image reveal.
 - Selected projects with case studies, a responsive project gallery, and links to public source where available.
 - Keyboard-accessible navigation and contact form, with support for reduced motion.
 - Direct contact form submissions through Formspree.
@@ -30,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Cloning requires access to the private GitHub repository.
+Open [localhost:3000](http://localhost:3000).
 
 ## Update the profile
 
@@ -41,7 +41,9 @@ Open [localhost:3000](http://localhost:3000). Cloning requires access to the pri
 
 ## Motion and interaction
 
-The hero and contact chapter use procedural chrome sculptures built in Three.js and React Three Fiber. About uses an optimized portrait, a shared studio environment, a chrome ribbon, and a refraction shader that samples the portrait along the outer edges. Lenis and GSAP ScrollTrigger coordinate chapter lighting and layered reveals. The native horizontal project rail has arrow controls and becomes a vertical list on phones. Reduced motion leaves the portrait and typography readable and the sculptures in a still pose.
+The hero and contact chapter use procedural chrome sculptures built in Three.js and React Three Fiber. The hero shares one GSAP ScrollTrigger progress value across its camera, GLSL reflection sweep, and the lighting transition into About. About layers a masked reveal over the approved portrait. The toolkit responds to focus, hover, and touch. The project rail adds depth to approved screenshots as they scroll, supports arrow controls and keyboard navigation, and becomes a vertical list on phones.
+
+Wheel and touch scrolling stay native. Lenis eases chapter links. The sculptures adjust pixel ratio during sustained slowdowns, use lighter geometry on mobile, and release their canvases offscreen. Static WebP images provide the same compositions when WebGL is unavailable or the system requests reduced motion.
 
 ## Contact form
 
@@ -62,7 +64,7 @@ For static hosting, set `PORTFOLIO_STATIC=1` before building. Publish `out/` at 
 
 ## Vercel
 
-The private GitHub repository is connected to the existing Vercel project `flying-peridot-yk9zquz`. Pushes to `luxury-tech-redesign` automatically deploy to the [live portfolio](https://leila-serine-portfolio.vercel.app). The production environment sets `NEXT_PUBLIC_SITE_URL` to that domain for canonical links and the sitemap.
+The public GitHub repository is connected to the existing Vercel project `flying-peridot-yk9zquz`. Pushes to `luxury-tech-redesign` automatically deploy to the [live portfolio](https://leila-serine-portfolio.vercel.app). The production environment sets `NEXT_PUBLIC_SITE_URL` to that domain for canonical links and the sitemap.
 
 Manual deployment is available with `npx vercel deploy --prod` from a directory linked to the same project. The project uses [Vercel Hobby](https://vercel.com/docs/plans/hobby).
 

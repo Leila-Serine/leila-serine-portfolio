@@ -35,7 +35,8 @@
 .work-copy > .project-media-note, .project-media-note { color: var(--silver); font-size: .81rem; font-style: italic; line-height: 1.45; margin: 7px 0; }
 .project-stage {
   position: absolute; inset: 0; display: grid; place-items: center; perspective: 950px;
-  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform: translateZ(var(--rail-depth, 0px)) rotateX(var(--surface-x, 0deg))
+    rotateY(calc(var(--surface-y, 0deg) + var(--rail-yaw, 0deg)));
   transition: transform .55s var(--ease);
 }
 .project-stage .project-screen {
@@ -130,7 +131,8 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
   .metal-type {
     background:
       repeating-linear-gradient(178deg, #fff0 0 2px, #eee9ff29 2px 3px, #0b071115 3px 4px, #fff0 4px 6px),
-      radial-gradient(ellipse at var(--light-x, 38%) var(--scan-y, 35%), #faf7ff 1%, #efe6ff 19%, transparent 61%),
+      linear-gradient(112deg, transparent calc(var(--light-x, var(--chrome-position, 38%)) - 19%), #cbb4fb4f calc(var(--light-x, var(--chrome-position, 38%)) - 4%), #faf2ffb8 var(--light-x, var(--chrome-position, 38%)), transparent calc(var(--light-x, var(--chrome-position, 38%)) + 16%)),
+      radial-gradient(ellipse at var(--light-x, 38%) var(--light-y, var(--scan-y, 35%)), #faf7ff 1%, #efe6ff 19%, transparent 61%),
       linear-gradient(157deg, #b9b2c9 4%, #f0edf5 26%, #9d91b2 47%, #cfc3e7 56%, #efebf2 70%, #9e96a9 94%);
     -webkit-background-clip: text;
     background-clip: text;
@@ -165,6 +167,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     linear-gradient(to bottom, transparent, #000 8%, #000 87%, transparent);
   mask-composite: intersect;
 }
+.portrait-surface { translate: 0 var(--portrait-y, 0px); }
 .about-composition::after {
   content: ""; position: absolute; inset: 11% 0 8% 45%; z-index: -1; pointer-events: none;
   background: radial-gradient(ellipse at var(--light-x, 45%) var(--scan-y, 35%), #30253866, transparent 66%);
@@ -185,11 +188,9 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 }
 .tool-token:is(:hover, :focus-visible, [aria-pressed=true])::before { opacity: 1; translate: 23% 0; }
 .tool-token > * { position: relative; }
-#projects .project-stage { translate: 0 var(--art-drift, 0px); }
 .work-heading { position: relative; z-index: 1; }
 .work-viewport { scroll-snap-type: x mandatory; }
 .work-card { scroll-margin-inline: 5px; }
-.contact-art { translate: 0 var(--art-drift, 0px); }
 @media (min-width: 1100px) {
   .contact-art { margin-inline-start: -10%; }
 }
@@ -201,4 +202,94 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
   .portrait-study { justify-self: center; width: min(95%, 438px); }
   .about-intro { margin-top: 9px; }
   .tool-context-icon { width: 43px; height: 43px; margin-bottom: 8px; }
+}
+
+/* Phase 5. Entry, focus and material response share the same easing, with
+   native scroll driving the chapters and the exhibition rail. */
+.sculpture-live { position: absolute; inset: 0; }
+.sculpture-poster { object-fit: contain; pointer-events: none; }
+.sculpture-stage[data-renderer="webgl"] .sculpture-poster { visibility: hidden; }
+
+.chapter[data-optical] {
+  --chrome-position: calc(27% + var(--chapter-entry, 0) * 44%);
+}
+.about-chapter::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(36vw, 320px);
+  pointer-events: none;
+  opacity: calc(var(--hero-transfer, 0) * .68);
+  background: radial-gradient(ellipse at 73% -4%, #4a365b70, transparent 67%);
+}
+.about-composition { z-index: 1; }
+.about-intro > .about-lead { translate: 0 var(--portrait-copy, 0px); }
+.about-intro > .about-note { translate: 0 calc(var(--portrait-copy, 0px) * .66); }
+
+.toolkit-wall { --toolkit-line: #625671; perspective: 1150px; }
+.tool-group {
+  position: relative;
+  padding-block: 9px;
+  border-block-start: 1px solid #322d39;
+}
+.tool-group::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  height: 1px;
+  width: min(44%, 280px);
+  background: linear-gradient(90deg, var(--toolkit-line), transparent);
+  transform: scaleX(.24);
+  transform-origin: left;
+  opacity: .35;
+  transition: transform .6s var(--ease), opacity .38s var(--ease);
+  pointer-events: none;
+}
+.tool-group[data-active="true"]::before { transform: scaleX(1); opacity: 1; }
+.tool-group[data-active="true"] > h3 { color: var(--lavender); }
+.tool-group > h3 { transition: color .32s var(--ease); }
+.tool-token:is(:hover, :focus-visible) .tool-icon {
+  transform: rotateX(var(--surface-x, 0deg)) rotateY(calc(var(--surface-y, 0deg) - 13deg)) translateZ(10px);
+}
+.tool-context h3 { animation: toolkit-label .44s var(--ease) both; }
+@keyframes toolkit-label {
+  from { clip-path: inset(0 0 36% 0); translate: 0 6px; }
+}
+
+.work-card .project-art::before { opacity: calc(.17 + var(--rail-light, .55) * .26); }
+.work-card .project-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 32%, #c9b4ff26 48%, transparent 67%);
+  opacity: calc(var(--exhibition-light, 0) * .6);
+  transform: translateX(calc(-42% + var(--exhibition-light, 0) * 84%));
+}
+.work-card .work-copy h3 { translate: var(--rail-copy, 0px) 0; }
+.work-viewport:focus-visible { outline-offset: 3px; border-radius: 4px; }
+.work-copy h3 a > svg { transition: color .24s, transform .4s var(--ease); }
+.work-copy h3 a:is(:hover,:focus-visible) > svg { color: var(--paper); transform: translate(4px,-3px); }
+
+.nav-pill .magnetic-text::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 1px;
+  background: linear-gradient(90deg, #b6a7fa00, var(--lavender), #b6a7fa00);
+  transform: scaleX(0);
+  transition: transform .38s var(--ease);
+}
+.nav-pill a:is(:hover,:focus-visible) .magnetic-text::after { transform: scaleX(1); }
+
+@media (hover: hover) and (pointer: fine) and (min-width: 821px) {
+  .portrait-surface {
+    transform: perspective(1600px) rotateX(var(--surface-x, 0deg)) rotateY(var(--surface-y, 0deg));
+    transition: transform .45s var(--ease);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-dialog, .contact-dialog::backdrop { transition: none; }
 }

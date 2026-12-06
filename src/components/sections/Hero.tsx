@@ -1,13 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { useRef } from "react";
 import { portfolio } from "@/data/portfolio";
 import { MetalType } from "@/components/visuals/MetalType";
+import { SculptureStage } from "@/components/visuals/SculptureStage";
 import styles from "./Hero.module.css";
-
-const ChromeSculpture = dynamic(() => import("@/components/visuals/ChromeSculpture"), { ssr: false });
 
 export function Hero({ resume }: { resume: string | null }) {
   const hero = useRef<HTMLElement>(null);
@@ -22,7 +20,7 @@ export function Hero({ resume }: { resume: string | null }) {
         </h1>
       </div>
       <div className={styles.visual}>
-        <div className={styles.mount}><ChromeSculpture hero={hero} /></div>
+        <div className={styles.mount}><SculptureStage section={hero} /></div>
       </div>
       <div className={styles.details}>
         <p className={styles.description}>{portfolio.introduction}</p>

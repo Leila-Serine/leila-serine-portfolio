@@ -47,8 +47,8 @@ function Softbox({ position, size, color, intensity, roll = 0 }: SoftboxProps) {
   </mesh>;
 }
 
-export function ChromeStudio() {
-  return <Environment resolution={256} frames={1}>
+export function ChromeStudio({ resolution = 256 }: { resolution?: number }) {
+  return <Environment resolution={resolution} frames={1}>
       <color attach="background" args={["#181821"]} />
       <Softbox position={[-3.4, 4.3, 3]} size={[2.4, 5.8]} roll={-0.47} color="#f1f3ff" intensity={5.7} />
       <Softbox position={[3.3, -2.1, 3.4]} size={[1.3, 5.2]} roll={-0.56} color="#fffaf3" intensity={4.7} />

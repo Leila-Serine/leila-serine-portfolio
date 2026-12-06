@@ -1,30 +1,15 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { ProfessionalLinks } from "@/components/layout/ProfessionalLinks";
 import { useContactDialog } from "@/components/layout/ContactDialog";
 import { MetalType } from "@/components/visuals/MetalType";
-
-const ChromeSculpture = dynamic(() => import("@/components/visuals/ChromeSculpture"), { ssr: false });
+import { SculptureStage } from "@/components/visuals/SculptureStage";
 
 export function Contact({ resume }: { resume: string | null }) {
   const openContact = useContactDialog();
   const section = useRef<HTMLElement>(null);
-  const [near, setNear] = useState(false);
-
-  useEffect(() => {
-    const element = section.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      setNear(true);
-      observer.disconnect();
-    }, { rootMargin: "280px 0px" });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
 
   return <section ref={section} className="chapter contact-chapter" id="contact" aria-labelledby="contact-title" tabIndex={-1} data-optical>
     <div className="site-width contact-layout">
@@ -39,7 +24,7 @@ export function Contact({ resume }: { resume: string | null }) {
           <ProfessionalLinks resume={resume} />
         </div>
       </div>
-      <div className="contact-art">{near && <ChromeSculpture hero={section} variant="contact" />}</div>
+      <div className="contact-art"><SculptureStage section={section} variant="contact" /></div>
     </div>
   </section>;
 }

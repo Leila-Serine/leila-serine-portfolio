@@ -47,11 +47,11 @@ export function Skills() {
         <h2 className="editorial-title kinetic-title" id="skills-title">Technical <MetalType>toolkit.</MetalType></h2>
       </header>
       <div className="toolkit-layout">
-        <div className="toolkit-wall">
-          {collections.map(({ title, tools }) => <section className="tool-group" key={title} data-reveal>
+        <div className="toolkit-wall" data-depth>
+          {collections.map(({ title, tools }) => <section className="tool-group" key={title} data-active={tools.includes(selected)}>
             <h3 className="eyebrow">{title}</h3>
             <ul>
-              {tools.map((tool) => <li key={tool.label} data-reveal-item>
+              {tools.map((tool) => <li key={tool.label}>
                 <button type="button" className="tool-token" aria-pressed={tool === selected} aria-describedby="tool-context"
                   onPointerEnter={(event) => { if (event.pointerType === "mouse") setSelected(tool); }}
                   onFocus={() => setSelected(tool)} onClick={() => setSelected(tool)}>
@@ -67,7 +67,7 @@ export function Skills() {
           {selected.icon ? <Image key={selected.icon} src={"/brands/" + selected.icon + ".svg"} alt="" width={74} height={74}
             className={"tool-context-icon tool-icon-" + selected.icon} /> : <Database size={64} className="tool-context-icon" aria-hidden="true" />}
           <div id="tool-context" aria-live="polite" aria-atomic="true">
-            <h3>{selected.label}</h3>
+            <h3 key={selected.label}>{selected.label}</h3>
             <p>{selected.context}</p>
           </div>
           {project && <Link className="quiet-link" href={"/projects/" + project.slug + "/"}>{project.title} <ArrowUpRight size={15} aria-hidden="true" /></Link>}

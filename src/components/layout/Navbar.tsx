@@ -1,12 +1,13 @@
 "use client";
 
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { navigation, portfolio } from "@/data/portfolio";
 import { useContactDialog } from "./ContactDialog";
+import { useMotionEnabled } from "@/components/animations/motionPreference";
 
 export function LSMark() {
   return <svg viewBox="0 0 30 30" width="29" height="29" fill="none" aria-hidden="true"><path d="M5 6v19h11m0-19h9m-9 0v9h9v10h-5" stroke="currentColor" strokeWidth="1.75"/><path d="M3 4h4v4H3zm20 19h4v4h-4z" fill="currentColor"/></svg>;
@@ -15,7 +16,7 @@ export function LSMark() {
 export function Navbar() {
   const openContact = useContactDialog();
   const onHome = usePathname() === "/";
-  const reduced = useReducedMotion();
+  const motionEnabled = useMotionEnabled();
   const [active, setActive] = useState("home");
   const dialog = useRef<HTMLDialogElement>(null);
   const menu = useRef<HTMLButtonElement>(null);
@@ -70,7 +71,7 @@ export function Navbar() {
       <NavLink href={href("home")} className="nav-brand" aria-label={portfolio.displayName + " home"}><LSMark /></NavLink>
       <nav className="nav-pill" aria-label="Primary">
         {navigation.map(({ id, label }) => <NavLink key={id} href={href(id)} aria-current={current === id ? "location" : undefined} data-magnetic>
-          {current === id && <motion.i aria-hidden="true" className="nav-active" layoutId={reduced ? undefined : "active-chapter"}
+          {current === id && <motion.i aria-hidden="true" className="nav-active" layoutId={motionEnabled ? "active-chapter" : undefined}
             transition={{ type: "spring", stiffness: 430, damping: 35 }} />}
           <span className="magnetic-text">{label}</span>
         </NavLink>)}

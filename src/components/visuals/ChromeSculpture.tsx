@@ -1,18 +1,17 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrthographicCamera } from "@react-three/drei";
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { PerspectiveCamera } from "@react-three/drei";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import {
   BufferGeometry, CatmullRomCurve3, Float32BufferAttribute,
   Group, MathUtils, MeshPhysicalMaterial, Vector3,
 } from "three";
-import { useScrollScene } from "@/components/animations/useScrollScene";
 import { ChromeStudio, WebGLBoundary } from "./ChromeStudio";
 
 const turn = Math.PI * 2;
 
-function createSculpture(variant: "hero" | "contact") {
+function createSculpture(variant: "hero" | "contact", compact: boolean) {
   // The spline winds around the center twice and rises through five lobes.
   // Vary their reach, elevation and spacing to give the crossings an organic rhythm.
   const spline = new CatmullRomCurve3(Array.from({ length: 100 }, (_, index) => {
@@ -24,10 +23,10 @@ function createSculpture(variant: "hero" | "contact") {
     return new Vector3(radius * Math.cos(angle), radius * Math.sin(angle),
       (0.64 + 0.07 * Math.cos(3 * t)) * Math.sin(lobe) + 0.13 * Math.cos(2 * t + 0.5));
   }), true);
-  spline.arcLengthDivisions = 720;
+  spline.arcLengthDivisions = compact ? 440 : 720;
 
-  const rings = 320;
-  const sides = 28;
+  const rings = compact ? 208 : 320;
+  const sides = compact ? 18 : 28;
   const frames = spline.computeFrenetFrames(rings, true);
   const point = new Vector3();
   const positions = [];
@@ -74,6 +73,7 @@ function createSculpture(variant: "hero" | "contact") {
 function createChrome() {
   const phase = { value: 0 };
   const flex = { value: 0.038 };
+  const transfer = { value: 0 };
   const material = new MeshPhysicalMaterial({
     color: "#9b9aa3",
     metalness: 1,
@@ -85,9 +85,11 @@ function createChrome() {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uChromePhase = phase;
     shader.uniforms.uChromeFlex = flex;
+    shader.uniforms.uChromeTransfer = transfer;
     shader.vertexShader = `
       uniform float uChromePhase;
       uniform float uChromeFlex;
+      varying vec3 vChromePosition;
     ` + shader.vertexShader.replace("#include <beginnormal_vertex>", `
       #include <beginnormal_vertex>
       float yWave = position.y * 1.65 + uChromePhase * 0.64;
@@ -102,99 +104,143 @@ function createChrome() {
       #include <begin_vertex>
       transformed.x = bentX;
       transformed.z += uChromeFlex * (sin(xWave) + 0.50 * sin(zWave));
+      vChromePosition = transformed;
+    `);
+    shader.fragmentShader = `
+      uniform float uChromeTransfer;
+      varying vec3 vChromePosition;
+    ` + shader.fragmentShader.replace("#include <roughnessmap_fragment>", `
+      #include <roughnessmap_fragment>
+      // A polished band travels across the metal as the camera passes into About.
+      float reflectionBand = vChromePosition.x * 0.70 + vChromePosition.y * 0.39
+        + sin(vChromePosition.z * 3.2 + vChromePosition.y * 2.0) * 0.12;
+      float sweep = 1.0 - smoothstep(0.06, 0.51, abs(reflectionBand - mix(2.35, -2.35, uChromeTransfer)));
+      roughnessFactor = max(0.065, roughnessFactor - sweep * 0.07);
     `);
   };
   return {
     material,
-    deform(nextPhase: number, nextFlex: number) {
+    deform(nextPhase: number, nextFlex: number, progress: number) {
       phase.value = nextPhase;
       flex.value = nextFlex;
-      material.envMapIntensity = 1.18 + Math.sin(nextPhase * 0.45) * 0.035;
+      transfer.value = progress;
+      material.envMapIntensity = 1.18 + Math.sin(nextPhase * 0.45) * 0.05;
     },
   };
 }
 
-function Sculpture({ motionEnabled, pointer, scroll, variant }: {
-  motionEnabled: boolean;
+function Sculpture({ pointer, scroll, variant, compact, onReady, onFailure }: {
   pointer: RefObject<{ x: number; y: number }>;
   scroll: RefObject<number>;
   variant: "hero" | "contact";
+  compact: boolean;
+  onReady: (ready: boolean) => void;
+  onFailure: (failed: boolean) => void;
 }) {
   const shape = useRef<Group>(null);
   const time = useRef(0);
-  const zoom = useThree(({ size }) => Math.min(size.width, size.height) / 5.45);
-  const [{ geometry, material, deform }] = useState(() => ({ geometry: createSculpture(variant), ...createChrome() }));
+  const size = useThree((state) => state.size);
+  const gl = useThree((state) => state.gl);
+  const setDpr = useThree((state) => state.setDpr);
+  const [baseDpr] = useState(() => MathUtils.clamp(devicePixelRatio, 0.7, compact ? 1 : 1.35));
+  const quality = useRef({ samples: 0, elapsed: 0, slow: 0, fast: 0, dpr: baseDpr });
+  const presentation = useRef({ started: false, frame: 0 });
+  const span = variant === "hero" && !compact ? 5.72 : 5.45;
+  const portraitAspect = Math.min(1, Math.max(1, size.width) / Math.max(1, size.height));
+  const frustum = MathUtils.radToDeg(2 * Math.atan(span / (24 * portraitAspect)));
+  const [{ geometry, material, deform }] = useState(() => ({ geometry: createSculpture(variant, compact), ...createChrome() }));
 
   useEffect(() => () => {
     geometry.dispose();
     material.dispose();
   }, [geometry, material]);
 
-  useFrame(({ camera }, delta) => {
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const contextLost = () => onFailure(true);
+    const pending = presentation.current;
+    canvas.addEventListener("webglcontextlost", contextLost);
+    return () => {
+      canvas.removeEventListener("webglcontextlost", contextLost);
+      cancelAnimationFrame(pending.frame);
+      pending.started = false;
+      onReady(false);
+    };
+  }, [gl, onFailure, onReady]);
+
+  useFrame(({ camera, scene }, delta) => {
     const group = shape.current;
-    if (!group || !motionEnabled) return;
+    if (!group) return;
+    const firstFrame = presentation.current;
+    if (!firstFrame.started) {
+      firstFrame.started = true;
+      firstFrame.frame = requestAnimationFrame(() => onReady(true));
+    }
+
+    // Evaluate sustained load in windows so scroll and shader warm-up cannot flicker DPR.
+    const grade = quality.current;
+    if (delta > 0) {
+      grade.samples++;
+      grade.elapsed += Math.min(delta, 0.25);
+      if (grade.elapsed >= 1.25) {
+        const fps = grade.samples / grade.elapsed;
+        grade.slow = fps < 43 ? grade.slow + 1 : 0;
+        grade.fast = fps > 55 ? grade.fast + 1 : 0;
+        const next = grade.slow >= 2 ? Math.max(0.7, grade.dpr - 0.18)
+          : grade.fast >= 4 ? Math.min(baseDpr, grade.dpr + 0.12) : grade.dpr;
+        if (next !== grade.dpr) {
+          grade.dpr = next;
+          setDpr(next);
+          grade.slow = grade.fast = 0;
+        }
+        grade.samples = grade.elapsed = 0;
+      }
+    }
+
     const step = Math.min(delta, 0.05);
     time.current += step;
     const t = time.current;
     const { x, y } = pointer.current;
-    const progress = scroll.current;
-    deform(t * 0.83 + progress * 2.4, 0.080 + 0.046 * progress);
-    group.rotation.x = MathUtils.damp(group.rotation.x, 0.17 + Math.sin(t * 0.47) * 0.08 + y * 0.16 + progress * 0.4, 3.1, step);
-    group.rotation.y = MathUtils.damp(group.rotation.y, -0.24 + Math.sin(t * 0.38) * 0.2 + x * 0.31 + progress * 0.84, 3.1, step);
-    group.rotation.z = -0.26 + t * 0.085 + progress * 0.44;
-    group.position.y = Math.sin(t * 0.74) * 0.10;
-    camera.position.x = MathUtils.damp(camera.position.x, x * 0.20, 3.1, step);
-    camera.position.y = MathUtils.damp(camera.position.y, y * 0.13, 3.1, step);
+    const progress = variant === "hero" ? MathUtils.smootherstep(scroll.current, 0.08, 0.97) : 0;
+    const bend = Math.sin(Math.PI * progress);
+    const reach = compact ? 0.52 : 1;
+    deform(t * 0.81 + progress * 3.2, (0.069 + 0.11 * bend) * reach, progress);
+    const pitch = 0.17 + Math.sin(t * 0.51) * 0.09 + y * 0.19 + progress * 0.58;
+    const yaw = -0.24 + Math.sin(t * 0.36) * 0.15 + x * 0.31 - progress * 0.83;
+    const roll = -0.26 + Math.sin(t * 0.31) * 0.19 + progress * 0.48;
+    group.rotation.x = MathUtils.damp(group.rotation.x, pitch, 4.1, step);
+    group.rotation.y = MathUtils.damp(group.rotation.y, yaw, 4.1, step);
+    group.rotation.z = MathUtils.damp(group.rotation.z, roll, 4.1, step);
+    group.position.y = Math.sin(t * 0.74) * 0.083 - progress * 0.25;
+    camera.position.x = MathUtils.damp(camera.position.x, (x * 0.52 + progress * 0.58) * reach, 3.2, step);
+    camera.position.y = MathUtils.damp(camera.position.y, (y * 0.31 - progress * 0.46) * reach, 3.2, step);
+    camera.position.z = MathUtils.damp(camera.position.z, 12 + progress * 1.65 - bend * 0.32, 3.2, step);
     camera.lookAt(0, 0, 0);
+    scene.environmentRotation.y = MathUtils.damp(scene.environmentRotation.y, x * 0.19 + progress * 0.72, 3.3, step);
   });
 
   return <>
-    <OrthographicCamera makeDefault position={[0, 0, 9]} near={0.1} far={25} zoom={zoom} />
-    <ChromeStudio />
+    <PerspectiveCamera makeDefault position={[0, 0, 12]} near={0.1} far={25} fov={frustum} />
+    <ChromeStudio resolution={compact ? 128 : 256} />
     <group ref={shape} rotation={[0.17, -0.24, -0.26]}>
       <mesh geometry={geometry} material={material} dispose={null} />
     </group>
   </>;
 }
 
-function SculptureFallback() {
-  return <span className="sculpture-fallback">3D preview unavailable on this device.</span>;
-}
-
-export default function ChromeSculpture({ hero, variant = "hero" }: {
-  hero: RefObject<HTMLElement | null>;
-  variant?: "hero" | "contact";
+export default function ChromeSculpture({ section, scroll, variant, onReady, onFailure }: {
+  section: RefObject<HTMLElement | null>;
+  scroll: RefObject<number>;
+  variant: "hero" | "contact";
+  onReady: (ready: boolean) => void;
+  onFailure: (failed: boolean) => void;
 }) {
-  const stage = useRef<HTMLDivElement>(null);
   const pointer = useRef({ x: 0, y: 0 });
-  const scroll = useRef(0);
-  const [visible, setVisible] = useState(false);
-  const [reduced, setReduced] = useState(true);
-  const scrollScene = useMemo(() => ({
-    start: "top top",
-    end: "bottom top",
-    onProgress: (value: number) => { scroll.current = value; },
-  }), []);
-  useScrollScene(hero, scrollScene);
+  const [compact] = useState(() => matchMedia("(max-width: 820px), (pointer: coarse)").matches);
 
   useEffect(() => {
-    const element = stage.current;
-    if (!element) return;
-    const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
-    const updateMotion = () => setReduced(preference.matches);
-    observer.observe(element);
-    preference.addEventListener("change", updateMotion);
-    updateMotion();
-    return () => {
-      observer.disconnect();
-      preference.removeEventListener("change", updateMotion);
-    };
-  }, []);
-
-  useEffect(() => {
-    const element = hero.current;
-    if (!element || reduced) return;
+    const element = section.current;
+    if (!element || compact) return;
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
       const bounds = element.getBoundingClientRect();
@@ -209,18 +255,20 @@ export default function ChromeSculpture({ hero, variant = "hero" }: {
       element.removeEventListener("pointerleave", reset);
       reset();
     };
-  }, [hero, reduced]);
+  }, [compact, section]);
 
-  const motionEnabled = visible && !reduced;
-
-  return <div ref={stage} className="sculpture-stage">
-    <WebGLBoundary fallback={<SculptureFallback />}>
-      <Canvas dpr={[1, 1.5]} frameloop={motionEnabled ? "always" : "demand"}
-        gl={{ alpha: true, antialias: true, powerPreference: "default" }}
-        fallback={<SculptureFallback />}
+  return <div className="sculpture-live">
+    <WebGLBoundary fallback={<WebGLFallback onFailure={onFailure} />}>
+      <Canvas dpr={[0.7, compact ? 1 : 1.35]}
+        gl={{ alpha: true, antialias: !compact, powerPreference: "default" }}
         aria-hidden="true">
-        <Sculpture motionEnabled={motionEnabled} pointer={pointer} scroll={scroll} variant={variant} />
+        <Sculpture pointer={pointer} scroll={scroll} variant={variant} compact={compact} onReady={onReady} onFailure={onFailure} />
       </Canvas>
     </WebGLBoundary>
   </div>;
+}
+
+function WebGLFallback({ onFailure }: { onFailure: (failed: boolean) => void }) {
+  useEffect(() => { onFailure(true); }, [onFailure]);
+  return null;
 }
