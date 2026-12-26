@@ -6,7 +6,7 @@ import { MetalType } from "@/components/visuals/MetalType";
 import { WorkRail } from "./WorkRail";
 
 export function Projects() {
-  const featured = projects.slice(0, 3);
+  const featured = projects.slice(0, 4);
   return <section id="projects" className="chapter work-chapter" aria-labelledby="work-title" tabIndex={-1} data-optical>
     <div className="site-width">
       <header className="chapter-heading work-heading">
