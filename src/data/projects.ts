@@ -26,6 +26,25 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: "mizan", title: "Mizān", category: "Multilingual documentary AI", status: "MVP · Dec 2026", visual: "database",
+    description: "A source-grounded Zakat research assistant combining retrieval-augmented generation, multilingual interactions and a live 3D visual identity.",
+    role: "Product design and full-stack development",
+    technologies: ["Next.js", "TypeScript", "Three.js", "Python", "FastAPI", "ChromaDB"],
+    github: "https://github.com/Leila-Serine/mizan-public",
+    previewImage: { src: "https://raw.githubusercontent.com/Leila-Serine/mizan-public/v1.0.0/docs/media/mizan-demo-thumbnail.png", alt: "Mizān's green and ivory landing presentation with its animated jade sculpture" },
+    mediaNote: "Documentary MVP. The full corpus and vector database remain private pending rights clearance.",
+    caseStudy: {
+      problem: "Exploring Zakat across technical reference works and multiple languages can make it difficult to trace an answer back to its source.",
+      solution: "A multilingual assistant retrieves relevant passages, generates a documentary response, and identifies the source and PDF page. French, English and Arabic are supported, including right-to-left reading.",
+      decisions: "I designed the identity around balance, clarity and a jade 3D sculpture. Retrieval uses multilingual E5 embeddings and ChromaDB; source-aware selection and citation checks reduce unsupported attribution.",
+      architecture: ["PDF extraction and OCR", "2,545 indexed passages from seven reference documents", "Multilingual E5 embeddings and ChromaDB", "FastAPI retrieval and generation through OpenRouter", "Next.js interface with Three.js and Motion"],
+      implementation: "I prepared the documentary corpus, built the RAG pipeline and API, developed the multilingual interface, and documented the product through a recorded demonstration and installation guide.",
+      challenges: "Retrieval quality varied by language and source, while generated responses could misattribute secondary discussions to primary standards. I introduced source-aware retrieval and targeted comparison checks.",
+      result: "In the December 2026 development evaluation, all 12 requests returned valid API contracts and 9 passed the automatic checks. Five of six expected passages appeared in the first five results of the full-corpus search.",
+      lessons: "Technical evaluation is not religious validation. Expert review, authorized access to the source documents and secure deployment remain necessary before any public service.",
+    },
+  },
+  {
     slug: "wythin", title: "Wythin", category: "Personal project", status: "In progress", visual: "wythin",
     description: "A productivity web app designed to bring goals, tasks, habits, and focus sessions into one workspace.",
     role: "Designer and frontend developer", technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
